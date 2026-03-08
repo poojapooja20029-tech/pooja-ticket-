@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CINEPLEX - Movie Ticket Booking</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1a2e 50%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .bg-effects {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(255, 0, 100, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(138, 43, 226, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        nav {
+            position: sticky;
+            top: 0;
+            background: rgba(10, 14, 39, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 1rem 2rem;
+            z-index: 100;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        nav .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff0066, #8a2be2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, rgba(255, 0, 102, 0.15), rgba(138, 43, 226, 0.15));
+            border-radius: 24px;
+            padding: 3rem;
+            margin-bottom: 3rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255, 0, 102, 0.3), transparent);
+            filter: blur(100px);
+            pointer-events: none;
+        }
+
+        .hero h2 {
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            letter-spacing: -2px;
+            line-height: 1.1;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            opacity: 0.7;
+            max-width: 600px;
+            margin-bottom: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .search-container {
+            position: relative;
+            max-width: 600px;
+            margin-bottom: 1rem;
+            z-index: 1;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        .search-input:focus {
+            border-color: #ff0066;
+        }
+
+        .movies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .movie-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            animation: fadeInUp 0.6s ease-out both;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-12px);
+            border-color: #ff0066;
+            box-shadow: 0 20px 60px rgba(255, 0, 102, 0.3);
+        }
+
+        .movie-poster {
+            position: relative;
+            padding-top: 150%;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .movie-info {
+            padding: 1.5rem;
+        }
+
+        .movie-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .movie-meta {
+            font-size: 0.9rem;
+            opacity: 0.6;
+            margin-bottom: 0.75rem;
+        }
+
+        .book-btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, #ff0066, #8a2be2);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .book-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .seat-map {
+            margin: 3rem 0;
+        }
+
+        .screen {
+            width: 80%;
+            height: 8px;
+            background: linear-gradient(90deg, transparent, #fff, transparent);
+            margin: 0 auto 1rem;
+            border-radius: 4px;
+            opacity: 0.3;
+        }
+
+        .screen-label {
+            text-align: center;
+            font-size: 0.9rem;
+            opacity: 0.5;
+            margin-bottom: 2rem;
+        }
+
+        .seat-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .row-label {
+            width: 30px;
+            opacity: 0.5;
+            font-size: 0.9rem;
+        }
+
+        .seat {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px 8px 2px 2px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .seat:hover:not(.booked):not(.locked) {
+            transform: scale(1.1);
+        }
+
+        .seat.selected {
+            background: linear-gradient(135deg, #ff0066, #8a2be2);
+            border: 2px solid #fff;
+        }
+
+        .seat.booked {
+            background: rgba(100, 100, 100, 0.3);
+            cursor: not-allowed;
+        }
+
+        .seat.premium {
+            background: rgba(255, 215, 0, 0.2);
+        }
+
+        .seat.premium.selected {
+            background: linear-gradient(135deg, #ff0066, #8a2be2);
+        }
+
+        .legend {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            margin: 2rem 0;
+            font-size: 0.9rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .legend-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .booking-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 14, 39, 0.98);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1.5rem;
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.3);
+            z-index: 50;
+        }
+
+        .booking-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .proceed-btn {
+            padding: 1rem 3rem;
+            background: linear-gradient(135deg, #ff0066, #8a2be2);
+            border: none;
+            border-radius: 16px;
+            color: #fff;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 8px 30px rgba(255, 0, 102, 0.4);
+        }
+
+        .proceed-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 40px rgba(255, 0, 102, 0.6);
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 0.75rem 1.5rem;
+            color: #fff;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-bottom: 2rem;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .confirmation {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #00ff88, #00cc66);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            animation: scaleIn 0.5s ease-out;
+        }
+
+        .qr-code {
+            background: #fff;
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        .qr-placeholder {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto;
+            background: repeating-linear-gradient(45deg, #000 0px, #000 10px, #fff 10px, #fff 20px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: #000;
+            font-weight: 700;
+            border: 4px solid #000;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+
+        .hidden { display: none; }
+        .show { display: block; }
+
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .showtime-btn {
+            padding: 1rem 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0.5rem;
+        }
+
+        .showtime-btn:hover {
+            background: linear-gradient(135deg, #ff0066, #8a2be2);
+            border-color: transparent;
+            transform: scale(1.05);
+        }
+
+        .payment-method {
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+
+        .payment-method:hover {
+            border-color: #ff0066;
+            background: rgba(255, 0, 102, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            .hero h2 { font-size: 2rem; }
+            .container { padding: 1rem; }
+            .movies-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-effects"></div>
+
+    <nav>
+        <div class="nav-content">
+            <div class="logo" onclick="showHome()">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#ff0066" stroke-width="2">
+                    <rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect>
+                    <polyline points="17 2 12 7 7 2"></polyline>
+                </svg>
+                <h1>CINEPLEX</h1>
+            </div>
+            <div style="display: flex; gap: 1.5rem; align-items: center;">
+                <span style="cursor: pointer; opacity: 0.8;">Movies</span>
+                <span style="cursor: pointer; opacity: 0.8;">Theaters</span>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity: 0.8; cursor: pointer;">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+            </div>
+        </div>
+    </nav>
+
+    <div id="homeView" class="container">
+        <div class="hero">
+            <h2>Book Your Next<br>Cinematic Experience</h2>
+            <p>Discover the latest blockbusters and reserve your perfect seat in seconds</p>
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Search movies, genres..." id="searchInput" oninput="filterMovies()">
+            </div>
+        </div>
+
+        <h3 style="font-size: 2rem; font-weight: 700; margin-bottom: 2rem; display: flex; align-items: center; gap: 0.5rem;">
+            <span style="width: 6px; height: 32px; background: linear-gradient(180deg, #ff0066, #8a2be2); border-radius: 3px;"></span>
+            Now Showing
+        </h3>
+
+        <div class="movies-grid" id="moviesGrid"></div>
+    </div>
+
+    <div id="movieDetailView" class="container hidden"></div>
+    <div id="seatSelectionView" class="container hidden"></div>
+    <div id="paymentView" class="container hidden"></div>
+    <div id="confirmationView" class="container hidden"></div>
+
+    <script>
+        const MOVIES = [
+            {
+                id: 1,
+                title: "Quantum Paradox",
+                genre: "Sci-Fi Thriller",
+                rating: 4.5,
+                duration: "2h 28m",
+                poster: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=400&h=600&fit=crop",
+                description: "A mind-bending journey through parallel dimensions where time itself becomes the enemy."
+            },
+            {
+                id: 2,
+                title: "Midnight Echo",
+                genre: "Mystery Drama",
+                rating: 4.2,
+                duration: "2h 15m",
+                poster: "https://images.unsplash.com/photo-1594908900066-3f47337549d8?w=400&h=600&fit=crop",
+                description: "In the depths of a forgotten city, secrets whisper through the shadows."
+            },
+            {
+                id: 3,
+                title: "Crimson Dawn",
+                genre: "Action Adventure",
+                rating: 4.7,
+                duration: "2h 42m",
+                poster: "https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=400&h=600&fit=crop",
+                description: "When the world falls into darkness, heroes rise from the ashes."
+            },
+            {
+                id: 4,
+                title: "Silent Symphony",
+                genre: "Romance Drama",
+                rating: 4.0,
+                duration: "1h 58m",
+                poster: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400&h=600&fit=crop",
+                description: "A love story that transcends words, told through music and emotion."
+            },
+            {
+                id: 5,
+                title: "Neon Nights",
+                genre: "Cyberpunk Action",
+                rating: 4.6,
+                duration: "2h 20m",
+                poster: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=400&h=600&fit=crop",
+                description: "In a city where technology controls everything, one hacker fights for freedom."
+            },
+            {
+                id: 6,
+                title: "The Last Guardian",
+                genre: "Fantasy Epic",
+                rating: 4.8,
+                duration: "3h 5m",
+                poster: "https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=400&h=600&fit=crop",
+                description: "Ancient prophecies collide with modern warfare in this epic tale."
+            }
+        ];
+
+        const THEATERS = [
+            { id: 1, name: "CineMax Downtown", location: "Downtown Plaza, Mumbai" },
+            { id: 2, name: "PVR Cinemas", location: "Phoenix Mall, Bangalore" }
+        ];
+
+        const SHOWTIMES = [
+            { id: 1, time: "10:00 AM", price: 250 },
+            { id: 2, time: "1:30 PM", price: 350 },
+            { id: 3, time: "6:00 PM", price: 400 },
+            { id: 4, time: "9:30 PM", price: 350 }
+        ];
+
+        let selectedMovie = null;
+        let selectedShow = null;
+        let selectedTheater = null;
+        let selectedSeats = [];
+        let seats = generateSeats();
+
+        function generateSeats() {
+            const rows = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+            const seatsPerRow = 12;
+            const allSeats = [];
+            
+            rows.forEach(row => {
+                for (let i = 1; i <= seatsPerRow; i++) {
+                    allSeats.push({
+                        id: `${row}${i}`,
+                        row,
+                        number: i,
+                        type: row <= 'C' ? 'premium' : 'regular',
+                        status: Math.random() > 0.7 ? 'booked' : 'available'
+                    });
+                }
+            });
+            
+            return allSeats;
+        }
+
+        function renderMovies() {
+            const grid = document.getElementById('moviesGrid');
+            grid.innerHTML = MOVIES.map((movie, index) => `
+                <div class="movie-card" onclick="selectMovie(${movie.id})" style="animation-delay: ${index * 0.1}s">
+                    <div class="movie-poster" style="background-image: url('${movie.poster}')">
+                        <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 2rem 1.5rem 1rem; background: linear-gradient(to top, rgba(10, 14, 39, 1), transparent);">
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="#ffd700" stroke="#ffd700">
+                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                                </svg>
+                                <span style="font-size: 0.9rem; font-weight: 600;">${movie.rating}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="movie-info">
+                        <h4 class="movie-title">${movie.title}</h4>
+                        <p class="movie-meta">${movie.genre} • ${movie.duration}</p>
+                        <button class="book-btn">Book Now →</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterMovies() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = MOVIES.filter(m => 
+                m.title.toLowerCase().includes(query) || m.genre.toLowerCase().includes(query)
+            );
+            
+            const grid = document.getElementById('moviesGrid');
+            grid.innerHTML = filtered.map((movie, index) => `
+                <div class="movie-card" onclick="selectMovie(${movie.id})" style="animation-delay: ${index * 0.1}s">
+                    <div class="movie-poster" style="background-image: url('${movie.poster}')">
+                        <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 2rem 1.5rem 1rem; background: linear-gradient(to top, rgba(10, 14, 39, 1), transparent);">
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="#ffd700" stroke="#ffd700">
+                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                                </svg>
+                                <span style="font-size: 0.9rem; font-weight: 600;">${movie.rating}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="movie-info">
+                        <h4 class="movie-title">${movie.title}</h4>
+                        <p class="movie-meta">${movie.genre} • ${movie.duration}</p>
+                        <button class="book-btn">Book Now →</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectMovie(id) {
+            selectedMovie = MOVIES.find(m => m.id === id);
+            showMovieDetail();
+        }
+
+        function showHome() {
+            document.getElementById('homeView').classList.remove('hidden');
+            document.getElementById('movieDetailView').classList.add('hidden');
+            document.getElementById('seatSelectionView').classList.add('hidden');
+            document.getElementById('paymentView').classList.add('hidden');
+            document.getElementById('confirmationView').classList.add('hidden');
+        }
+
+        function showMovieDetail() {
+            document.getElementById('homeView').classList.add('hidden');
+            document.getElementById('movieDetailView').classList.remove('hidden');
+            document.getElementById('seatSelectionView').classList.add('hidden');
+            document.getElementById('paymentView').classList.add('hidden');
+            
+            const content = document.getElementById('movieDetailView');
+            content.innerHTML = `
+                <button class="back-btn" onclick="showHome()">← Back to Movies</button>
+                <div style="display: grid; grid-template-columns: 350px 1fr; gap: 3rem;">
+                    <div>
+                        <img src="${selectedMovie.poster}" alt="${selectedMovie.title}" style="width: 100%; border-radius: 20px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);">
+                    </div>
+                    <div>
+                        <h2 style="font-size: 3rem; font-weight: 900; margin-bottom: 1rem;">${selectedMovie.title}</h2>
+                        <div style="display: flex; gap: 2rem; margin-bottom: 1.5rem; font-size: 1.1rem;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="#ffd700" stroke="#ffd700">
+                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                                </svg>
+                                ${selectedMovie.rating}/5
+                            </div>
+                            <span>${selectedMovie.duration}</span>
+                            <span style="background: rgba(255, 0, 102, 0.2); padding: 0.25rem 1rem; border-radius: 8px;">${selectedMovie.genre}</span>
+                        </div>
+                        <p style="font-size: 1.2rem; line-height: 1.8; opacity: 0.8; margin-bottom: 2rem;">${selectedMovie.description}</p>
+                        
+                        <div class="card">
+                            <h3 style="font-size: 1.5rem; margin-bottom: 1rem;">Select Show Time</h3>
+                            ${THEATERS.map(theater => `
+                                <div style="margin-bottom: 2rem;">
+                                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff0066" stroke-width="2">
+                                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                            <circle cx="12" cy="10" r="3"></circle>
+                                        </svg>
+                                        <div>
+                                            <h4 style="font-size: 1.1rem; font-weight: 600;">${theater.name}</h4>
+                                            <p style="font-size: 0.9rem; opacity: 0.6;">${theater.location}</p>
+                                        </div>
+                                    </div>
+                                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                                        ${SHOWTIMES.map(show => `
+                                            <button class="showtime-btn" onclick="selectShow(${show.id}, ${theater.id})">
+                                                <div>${show.time}</div>
+                                                <div style="font-size: 0.85rem; opacity: 0.7;">₹${show.price}</div>
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectShow(showId, theaterId) {
+            selectedShow = SHOWTIMES.find(s => s.id === showId);
+            selectedTheater = THEATERS.find(t => t.id === theaterId);
+            showSeatSelection();
+        }
+
+        function showSeatSelection() {
+            document.getElementById('homeView').classList.add('hidden');
+            document.getElementById('movieDetailView').classList.add('hidden');
+            document.getElementById('seatSelectionView').classList.remove('hidden');
+            document.getElementById('paymentView').classList.add('hidden');
+            
+            renderSeatSelection();
+        }
+
+        function renderSeatSelection() {
+            const content = document.getElementById('seatSelectionView');
+            content.innerHTML = `
+                <button class="back-btn" onclick="showMovieDetail()">← Back</button>
+                <div class="card">
+                    <h3 style="font-size: 2rem; margin-bottom: 1rem;">${selectedMovie.title}</h3>
+                    <div style="display: flex; gap: 2rem; font-size: 1rem; opacity: 0.7;">
+                        <span>${selectedTheater.name}</span>
+                        <span>${selectedShow.time}</span>
+                        <span>₹${selectedShow.price}</span>
+                    </div>
+                </div>
+
+                <div class="seat-map">
+                    <div class="screen"></div>
+                    <div class="screen-label">SCREEN THIS WAY</div>
+                    
+                    <div id="seatGrid"></div>
+                    
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="legend-box" style="background: rgba(255, 255, 255, 0.1);"></div>
+                            Available
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-box" style="background: linear-gradient(135deg, #ff0066, #8a2be2);"></div>
+                            Selected
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-box" style="background: rgba(100, 100, 100, 0.3);"></div>
+                            Booked
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-box" style="background: rgba(255, 215, 0, 0.2);"></div>
+                            Premium
+                        </div>
+                    </div>
+                </div>
+
+                ${selectedSeats.length > 0 ? `
+                    <div class="booking-bar">
+                        <div class="booking-content">
+                            <div>
+                                <div style="font-size: 1.1rem; margin-bottom: 0.5rem;">
+                                    <strong>${selectedSeats.length}</strong> Seats: ${selectedSeats.join(', ')}
+                                </div>
+                                <div style="font-size: 1.5rem; font-weight: 700;">
+                                    Total: ₹${calculateTotal()}
+                                </div>
+                            </div>
+                            <button class="proceed-btn" onclick="showPayment()">
+                                Proceed to Payment
+                            </button>
+                        </div>
+                    </div>
+                ` : ''}
+            `;
+
+            renderSeats();
+        }
+
+        function renderSeats() {
+            const grid = document.getElementById('seatGrid');
+            const rows = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+            
+            grid.innerHTML = rows.map(row => `
+                <div class="seat-row">
+                    <span class="row-label">${row}</span>
+                    ${seats.filter(s => s.row === row).map(seat => {
+                        const isSelected = selectedSeats.includes(seat.id);
+                        const isBooked = seat.status === 'booked';
+                        const classes = ['seat'];
+                        if (isSelected) classes.push('selected');
+                        if (isBooked) classes.push('booked');
+                        if (seat.type === 'premium' && !isSelected) classes.push('premium');
+                        
+                        return `
+                            <div class="${classes.join(' ')}" onclick="toggleSeat('${seat.id}', '${seat.status}')">
+                                ${isBooked ? '×' : ''}
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `).join('');
+        }
+
+        function toggleSeat(seatId, status) {
+            if (status === 'booked') return;
+            
+            const index = selectedSeats.indexOf(seatId);
+            if (index > -1) {
+                selectedSeats.splice(index, 1);
+            } else {
+                selectedSeats.push(seatId);
+            }
+            
+            renderSeatSelection();
+        }
+
+        function calculateTotal() {
+            const basePrice = selectedShow.price;
+            const premiumSeats = selectedSeats.filter(id => id.charAt(0) <= 'C').length;
+            const regularSeats = selectedSeats.length - premiumSeats;
+            return (premiumSeats * (basePrice + 100)) + (regularSeats * basePrice);
+        }
+
+        function showPayment() {
+            document.getElementById('seatSelectionView').classList.add('hidden');
+            document.getElementById('paymentView').classList.remove('hidden');
+            
+            const content = document.getElementById('paymentView');
+            content.innerHTML = `
+                <button class="back-btn" onclick="showSeatSelection()">← Back to Seats</button>
+                <h2 style="font-size: 2.5rem; margin-bottom: 2rem; font-weight: 800;">Complete Payment</h2>
+
+                <div class="card">
+                    <h3 style="font-size: 1.5rem; margin-bottom: 1.5rem;">Booking Summary</h3>
+                    <div style="margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span>${selectedMovie.title}</span>
+                            <span style="font-weight: 600;">${selectedShow.time}</span>
+                        </div>
+                        <div style="font-size: 0.9rem; opacity: 0.6;">${selectedTheater.name}</div>
+                    </div>
+                    <div style="margin-bottom: 1rem;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Seats: ${selectedSeats.join(', ')}</span>
+                            <span>₹${calculateTotal()}</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 1.5rem; font-weight: 700; padding-top: 1rem; border-top: 2px solid rgba(255, 0, 102, 0.3);">
+                        <span>Total Amount</span>
+                        <span style="color: #ff0066;">₹${calculateTotal()}</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="font-size: 1.5rem; margin-bottom: 1.5rem;">Payment Method</h3>
+                    ${['Credit/Debit Card', 'UPI', 'Net Banking', 'Wallet'].map(method => `
+                        <div class="payment-method">${method}</div>
+                    `).join('')}
+                    
+                    <button class="proceed-btn" style="width: 100%; margin-top: 1rem;" onclick="completeBooking()">
+                        Pay ₹${calculateTotal()}
+                    </button>
+                </div>
+            `;
+        }
+
+        function completeBooking() {
+            const bookingId = `BK${Date.now()}`;
+            
+            document.getElementById('paymentView').classList.add('hidden');
+            document.getElementById('confirmationView').classList.remove('hidden');
+            
+            const content = document.getElementById('confirmationView');
+            content.innerHTML = `
+                <div class="confirmation">
+                    <div class="card" style="text-align: center;">
+                        <div class="success-icon">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+
+                        <h2 style="font-size: 2.5rem; margin-bottom: 1rem; font-weight: 800;">Booking Confirmed!</h2>
+                        <p style="font-size: 1.1rem; opacity: 0.7; margin-bottom: 2rem;">
+                            Your tickets have been booked successfully
+                        </p>
+
+                        <div style="background: rgba(255, 255, 255, 0.05); border-radius: 16px; padding: 2rem; margin-bottom: 2rem; text-align: left;">
+                            <div style="margin-bottom: 1rem; font-size: 0.9rem; opacity: 0.6;">
+                                Booking ID: <strong style="color: #ff0066;">${bookingId}</strong>
+                            </div>
+                            
+                            <h3 style="font-size: 1.8rem; margin-bottom: 1rem;">${selectedMovie.title}</h3>
+                            
+                            <div style="display: grid; gap: 0.75rem; margin-bottom: 1.5rem;">
+                                <div>${selectedTheater.name}</div>
+                                <div>March 8, 2026 • ${selectedShow.time}</div>
+                                <div>Seats: ${selectedSeats.join(', ')}</div>
+                            </div>
+
+                            <div style="background: rgba(255, 0, 102, 0.1); padding: 1.5rem; border-radius: 12px; border: 1px solid rgba(255, 0, 102, 0.3);">
+                                <div style="font-size: 1rem; margin-bottom: 0.5rem; opacity: 0.7;">Total Paid</div>
+                                <div style="font-size: 2rem; font-weight: 800; color: #ff0066;">₹${calculateTotal()}</div>
+                            </div>
+                        </div>
+
+                        <div class="qr-code">
+                            <div class="qr-placeholder">QR CODE<br/>${bookingId}</div>
+                            <p style="color: #000; margin-top: 1rem; font-size: 0.9rem;">
+                                Show this QR code at the theater entrance
+                            </p>
+                        </div>
+
+                        <button class="proceed-btn" onclick="resetBooking()">
+                            Book Another Movie
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function resetBooking() {
+            selectedMovie = null;
+            selectedShow = null;
+            selectedTheater = null;
+            selectedSeats = [];
+            seats = generateSeats();
+            showHome();
+        }
+
+        renderMovies();
+    </script>
+</body>
+</html>
